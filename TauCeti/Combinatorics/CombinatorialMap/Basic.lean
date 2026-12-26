@@ -404,6 +404,11 @@ theorem faceDegree_eq_of_faceOf_eq {d d' : D} (h : M.faceOf d = M.faceOf d') :
     M.faceDegree d = M.faceDegree d' :=
   (M.faceOf_eq_faceOf_iff.1 h).minimalPeriod_eq
 
+/-- The chosen representative of a dart's vertex has the same vertex degree as the dart. -/
+@[simp]
+theorem vertexDegree_out_vertexOf (d : D) : M.vertexDegree (M.vertexOf d).out = M.vertexDegree d :=
+  M.vertexDegree_eq_of_vertexOf_eq (M.vertexOf_out _)
+
 /-- The chosen representative of a dart's face has the same face degree as the dart. -/
 @[simp]
 theorem faceDegree_out_faceOf (d : D) : M.faceDegree (M.faceOf d).out = M.faceDegree d :=
