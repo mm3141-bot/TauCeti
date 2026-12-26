@@ -128,8 +128,10 @@ private theorem forest_moment (hB : T.SimplifyingB p) (hC : T.SimplifyingC η)
   rw [← mul_prod_erase _ _ hk, small_branches hC ch u hu, pow_add]
   ring
 
-/-- The moments of the normalized stage weights agree with those of
-`x ↦ |τ| * x ^ (|τ| - 1)` through total order `p`. -/
+/-- Assume `B(p)`, `C(η)` and `D(ζ)` with `p ≤ η + ζ + 1` and `p ≤ 2η + 2`.
+Whenever `|τ| + q ≤ p`, the sum of the normalized stage weights against `b i * c i ^ q`
+equals the integral `∫ x in 0..1, x ^ q * (|τ| * x ^ (|τ| - 1))`, whose value is
+`|τ| / (|τ| + q)`. -/
 theorem sum_b_mul_pow_mul_stageWeight_of_simplifying (hB : T.SimplifyingB p)
     (hC : T.SimplifyingC η) (hD : T.SimplifyingD ζ) (hp : p ≤ η + ζ + 1)
     (hp' : p ≤ 2 * η + 2) (τ : OrderedTree) (q : ℕ) (hq : τ.order + q ≤ p) :
