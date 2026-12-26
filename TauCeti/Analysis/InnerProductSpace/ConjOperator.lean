@@ -41,15 +41,16 @@ the right action `b° = J π(b⋆) J⁻¹` of noncommutative geometry.
 
 ## Main statements
 
-* `LinearIsometryEquiv.mul_mem_fixedSubmodule_iff`: the product of fixed elements is fixed
-  exactly when their represented actions commute.
-
-* `LinearIsometryEquiv.conjOperator_symm`: its inverse is conjugation by `e⁻¹`.
+* `LinearIsometryEquiv.conjOperator_symm`: the inverse of `conjOperator e` is conjugation by `e⁻¹`.
 * `LinearIsometryEquiv.conjOperator_one`, `LinearIsometryEquiv.conjOperator_mul`: it is unital
   and multiplicative.
 * `LinearIsometryEquiv.conjOperator_algebraMap`: it sends the scalar operator `c` to `conj c`.
 * `LinearIsometryEquiv.conjOperator_star`: it commutes with adjoints.
 * `LinearIsometryEquiv.commute_conjOperator_iff`: it preserves and reflects commutation.
+* `LinearIsometryEquiv.fixedSubmodule_eq_top_iff`: every element is fixed exactly when
+  `e π(a) e⁻¹ = π(a⋆)` for all `a`.
+* `LinearIsometryEquiv.mul_mem_fixedSubmodule_iff`: the product of fixed elements is fixed
+  exactly when their represented actions commute.
 -/
 
 public section
@@ -182,7 +183,7 @@ theorem mem_fixedSubmodule_iff {a : A} :
     a ∈ e.fixedSubmodule π ↔ e.oppositeRep π (op a) = π a :=
   LinearMap.mem_eqLocus
 
-/-- In terms of the antiunitary, fixedness means `J π(a) J⁻¹ = π(a⋆)`. -/
+/-- An element `a` is fixed exactly when `e π(a) e⁻¹ = π(a⋆)`. -/
 theorem mem_fixedSubmodule_iff_conjOperator {a : A} :
     a ∈ e.fixedSubmodule π ↔ e.conjOperator (π a) = π (star a) := by
   rw [mem_fixedSubmodule_iff, oppositeRep_apply, unop_op,

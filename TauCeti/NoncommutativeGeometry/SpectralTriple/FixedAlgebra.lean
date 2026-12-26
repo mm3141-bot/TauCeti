@@ -17,9 +17,15 @@ This gives `fixedStarSubalgebra` under precisely the pairwise commutation needed
 
 Order zero implies this commutation and, for a faithful representation, places the fixed
 algebra in the centre of the original algebra. For a real structure on a commutative
-geometry one needs more: the fixed algebra should be the whole algebra. We characterize
-this by the action of the antiunitary on the representation and compute its action on
-Dirac commutators of fixed elements.
+geometry the fixed algebra should be the whole algebra. In
+`TauCeti.Analysis.InnerProductSpace.ConjOperator`, `LinearIsometryEquiv.fixedSubmodule_eq_top_iff`
+characterizes this condition by the action of the antiunitary on the representation.
+
+Here we compute the action of the antiunitary on Dirac commutators of fixed elements.
+When every element is fixed, `firstOrder_iff_of_fixedSubmodule_eq_top` identifies real first
+order with the ordinary order-one condition. Isomorphisms of spectral triples preserve and
+reflect both fixedness of individual elements (`mem_fixedSubmodule_map_iff`) and fixedness
+of the whole algebra (`fixedSubmodule_map_eq_top_iff`).
 
 ## References
 
