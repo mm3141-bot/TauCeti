@@ -7,7 +7,7 @@ module
 
 public import TauCeti.GroupTheory.FreeGroup.Nielsen.Theorem
 public import TauCeti.GroupTheory.Automorphism.Outer.Basic
-import TauCeti.GroupTheory.FreeGroup.Nielsen.Tuple
+import TauCeti.GroupTheory.FreeGroup.Basic
 
 /-!
 # Nielsen equivalence and automorphism orbits
@@ -38,23 +38,16 @@ theorem reflTransGen_nielsenStep_iff_mem_orbit :
   simp only [mulAut_smul_eq_comp_inv]
   exact inv_surjective.exists
 
-/-- On arbitrary tuples the outer orbit test allows one simultaneous conjugation in
-the target in addition to the elementary moves. -/
+/-- On finite tuples, without a generation hypothesis, the outer orbit test allows one
+simultaneous conjugation in the target in addition to the elementary moves. -/
 theorem mem_outerAut_orbit_iff_exists_reflTransGen_nielsenStep :
     (lift u).conjugacyClass ∈ orbit (OuterAut (FreeGroup ι)) (lift t).conjugacyClass ↔
       ∃ g : G, ReflTransGen NielsenStep t (fun i ↦ g * u i * g⁻¹) := by
   simp only [reflTransGen_nielsenStep_iff_mem_orbit, mem_orbit_iff]
-  constructor
-  · rintro ⟨φ, h⟩
-    obtain ⟨δ, rfl⟩ := QuotientGroup.mk_surjective φ
-    rw [ConjugacyClass.outerAut_coe_smul, ConjugacyClass.smul_conjugacyClass] at h
-    obtain ⟨g, hg⟩ := (lift_conjugacyClass_eq_iff
-      (t := lift.symm (δ • lift t)) (u := u)).mp (by rwa [lift.apply_symm_apply])
-    exact ⟨g, δ, by rw [← hg, lift.apply_symm_apply]⟩
-  · rintro ⟨g, δ, h⟩
-    refine ⟨(δ : OuterAut (FreeGroup ι)), ?_⟩
-    rw [ConjugacyClass.outerAut_coe_smul, ConjugacyClass.smul_conjugacyClass, h]
-    exact lift_conjugacyClass_eq_iff.mpr ⟨g, rfl⟩
+  rw [QuotientGroup.mk_surjective.exists]
+  simp only [ConjugacyClass.outerAut_coe_smul, ConjugacyClass.smul_conjugacyClass,
+    MonoidHom.conjugacyClass_eq_iff, comp_lift]
+  exact exists_comm
 
 /-- For a generating tuple, passing to conjugacy classes and outer automorphisms preserves
 and reflects Nielsen equivalence. Only the starting tuple needs to generate. -/
@@ -65,10 +58,9 @@ theorem reflTransGen_nielsenStep_iff_mem_outerAut_orbit
   rw [mem_orbit_symm, mem_outerAut_orbit_iff_exists_reflTransGen_nielsenStep]
   constructor
   · intro h
-    exact ⟨1, by simpa using reflTransGen_nielsenStep_symm h⟩
+    exact ⟨1, by simpa using h.nielsenStep_symm⟩
   · rintro ⟨g, h⟩
     have hg : g ∈ Subgroup.closure (Set.range t) := ht.symm ▸ Subgroup.mem_top g
-    exact (reflTransGen_nielsenStep_conj hg).trans
-      (reflTransGen_nielsenStep_symm h)
+    exact (reflTransGen_nielsenStep_conj hg).trans h.nielsenStep_symm
 
 end TauCeti.FreeGroup

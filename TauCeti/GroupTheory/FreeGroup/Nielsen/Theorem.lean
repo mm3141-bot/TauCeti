@@ -98,7 +98,7 @@ theorem elementaryNielsenSubgroup_eq_top [Finite α] : elementaryNielsenSubgroup
     rw [ht'a]
     exact (map_ne_one_iff _ (γ * δ).injective).2 (of_ne_one a)
   have hgen : Subgroup.closure (Set.range t') = ⊤ := by
-    rw [← closure_range_eq_of_reflTransGen_nielsenStep ht',
+    rw [← ht'.closure_range_eq_of_nielsenStep,
       ← lift_surjective_iff_closure_range_eq_top, hγ]
     exact γ.surjective
   obtain ⟨σ, hσ⟩ := (hred.of_subtype hne).exists_perm_of_closure_eq_top hgen
