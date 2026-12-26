@@ -9,6 +9,8 @@ public import TauCeti.AlgebraicTopology.ClassifyingSpace.Homology.Basic
 public import TauCeti.AlgebraicTopology.ClassifyingSpace.Uniqueness
 import TauCeti.AlgebraicTopology.ClassifyingSpace.CWComplex
 import TauCeti.AlgebraicTopology.Singular.Homotopy.Invariance
+import TauCeti.Topology.Homotopy.Extension.Basepoint
+import TauCeti.Topology.Homotopy.Extension.CWComplex
 
 /-!
 # The homology of a CW `K(G, 1)` with trivial coefficients
@@ -92,6 +94,23 @@ theorem singularHomologyIsoGroupHomology_hom_eq {c : C(X, classifyingSpace G)}
       (singularHomologyFunctor_obj_map_eq_homologyMap (ModuleCat.of k k) n _)).trans
       (ContinuousMap.Homotopic.homologyMap_singularChains_map_eq k n
         (hX.homotopicRel_classifyingSpaceHomotopyEquiv Ψ hc hcΨ).homotopic))
+
+/-- A map into Milnor's model computes the comparison whenever it induces `Ψ` after
+basepoint change along a path. This allows unpointed geometric models of the comparison. -/
+theorem singularHomologyIsoGroupHomology_hom_eq_of_path {c : C(X, classifyingSpace G)}
+    (γ : Path (c x) (classifyingSpaceBasepoint G))
+    (hcΨ : ∀ a, classifyingSpaceFundamentalGroupMulEquiv G
+      (fundamentalGroupMulEquivOfPath γ (map c x a)) = Ψ a) :
+    (hX.singularHomologyIsoGroupHomology Ψ k n).hom =
+      HomologicalComplex.homologyMap ((singularChains k).map (TopCat.ofHom c)) n ≫
+        (classifyingSpaceSingularHomologyIsoGroupHomology k G n).hom := by
+  have hx := hasHomotopyExtensionProperty_singleton_of_cwComplex x
+  obtain ⟨f, hf, F, _, hmap⟩ :=
+    hx.exists_mapOfEq_eq_fundamentalGroupMulEquivOfPath_map isClosed_singleton c γ
+  have hF : c.Homotopic f := ⟨F⟩
+  rw [hF.homologyMap_singularChains_map_eq k n]
+  exact hX.singularHomologyIsoGroupHomology_hom_eq Ψ k n hf fun a ↦ by
+    rw [hmap, hcΨ]
 
 /-- **On Milnor's model the comparison is the pinned isomorphism.** For
 `X = classifyingSpace G`, based at its base point, with the identification
