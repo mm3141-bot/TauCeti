@@ -8,6 +8,7 @@ module
 public import Mathlib.MeasureTheory.Function.JacobianOneDim
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import TauCeti.MeasureTheory.Measure.Haar.Lipschitz
+import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Monotone
 import Mathlib.Analysis.Calculus.Deriv.Pow
@@ -43,6 +44,10 @@ values lie in `(a, b)`, then `f` maps `(t₁, t₂)` onto `(a, b)`. The integral
 (`intervalIntegral.integral_eq_integral_Ioo_abs_deriv_smul_of_ne_zero`). This is the step
 `dt = dx / |x'|` of the time quadratures of one-dimensional motions.
 
+On nonnegative rays, squaring transports integrability with the radial weight
+(`MeasureTheory.integrableOn_Ioi_comp_sq_iff`) and almost-everywhere assertions
+(`MeasureTheory.ae_restrict_Ioi_comp_sq`).
+
 Two explicit substitutions in lower integrals over intervals are recorded as well: `s = ρ²` turns
 a radial integral against `ρ dρ` over `(0, √c)` into half an integral over `(0, c)`
 (`MeasureTheory.setLIntegral_Ioo_ofReal_mul_comp_sq`), and the decreasing affine substitution
@@ -69,6 +74,40 @@ open scoped ENNReal NNReal
 namespace MeasureTheory
 
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {s : Set ℝ} {f f' : ℝ → ℝ}
+
+/-- The substitution `u = r²` on a nonnegative ray preserves integrability with radial
+weight `r`. The constant factor `2` in the Jacobian does not affect integrability. -/
+theorem integrableOn_Ioi_comp_sq_iff (g : ℝ → F) {a : ℝ} (ha : 0 ≤ a) :
+    IntegrableOn (fun r ↦ r • g (r ^ 2)) (Ioi a) ↔ IntegrableOn g (Ioi (a ^ 2)) := by
+  have him : (fun r : ℝ ↦ r ^ 2) '' Ioi a = Ioi (a ^ 2) := by
+    ext u
+    constructor
+    · rintro ⟨r, hr, rfl⟩
+      exact pow_lt_pow_left₀ hr ha two_ne_zero
+    · intro hu
+      exact ⟨Real.sqrt u, Real.lt_sqrt_of_sq_lt hu, Real.sq_sqrt ((sq_nonneg a).trans hu.le)⟩
+  have hd : ∀ r ∈ Ioi a, HasDerivWithinAt (fun x : ℝ ↦ x ^ 2) (2 * r) (Ioi a) r := by
+    intro r _
+    simpa using (hasDerivAt_pow 2 r).hasDerivWithinAt (s := Ioi a)
+  have hi : StrictMonoOn (fun r : ℝ ↦ r ^ 2) (Ioi a) :=
+    fun _ hr _ _ h ↦ pow_lt_pow_left₀ h (ha.trans (le_of_lt hr)) two_ne_zero
+  rw [← him, integrableOn_image_iff_integrableOn_abs_deriv_smul measurableSet_Ioi hd hi.injOn]
+  refine (integrable_fun_smul_iff (two_ne_zero : (2 : ℝ) ≠ 0) _).symm.trans ?_
+  refine integrableOn_congr_fun (fun r hr ↦ ?_) measurableSet_Ioi
+  rw [abs_of_pos (mul_pos two_pos (ha.trans_lt hr)), mul_smul]
+
+/-- Pull an almost-everywhere assertion back along squaring on a nonnegative ray. -/
+theorem ae_restrict_Ioi_comp_sq {a : ℝ} (ha : 0 ≤ a) {p : ℝ → Prop}
+    (h : ∀ᵐ u ∂volume.restrict (Ioi (a ^ 2)), p u) :
+    ∀ᵐ r ∂volume.restrict (Ioi a), p (r ^ 2) := by
+  rw [ae_iff, Measure.restrict_apply' measurableSet_Ioi] at h ⊢
+  have hd : DifferentiableOn ℝ Real.sqrt ({u | ¬ p u} ∩ Ioi (a ^ 2)) :=
+    fun u hu ↦ (Real.hasDerivAt_sqrt ((sq_nonneg a).trans_lt hu.2).ne').differentiableAt
+      |>.differentiableWithinAt
+  refine measure_mono_null ?_
+    (addHaar_image_eq_zero_of_differentiableOn_of_addHaar_eq_zero volume hd h)
+  rintro r ⟨hr, har⟩
+  exact ⟨r ^ 2, ⟨hr, pow_lt_pow_left₀ har ha two_ne_zero⟩, Real.sqrt_sq (ha.trans har.le)⟩
 
 /-- **Change of variables for a derivative nonvanishing in the interior.** If `f` has
 nonvanishing derivative `f'` in the interior of an interval `s`, then the integral of `g` over
