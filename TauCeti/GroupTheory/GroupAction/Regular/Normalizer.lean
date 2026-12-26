@@ -8,6 +8,7 @@ module
 public import TauCeti.Algebra.Group.NormalizerQuotient.Basic
 public import TauCeti.GroupTheory.GroupAction.Regular.Basic
 public import TauCeti.GroupTheory.SpecificGroups.Cyclic.MulAut
+import TauCeti.Algebra.GroupAction.PermutationRepresentation
 import TauCeti.GroupTheory.GroupAction.Centralizer
 
 /-!
@@ -17,9 +18,10 @@ For a regular subgroup `H` of the symmetric group, every automorphism of `H` lif
 normalizing permutation fixing a chosen point. The lift `Subgroup.regularNormalizerSection`
 splits conjugation. When `H` is abelian and transitive, conjugation therefore identifies
 the normalizer quotient with the full automorphism group. In particular this lets one
-compute Weyl invariants of cyclic groups using all automorphisms.
-For a cyclic group of order `n`, `Subgroup.normalizerQuotientUnitsEquiv` identifies the
-quotient with the units modulo `n`, with conjugation corresponding to exponentiation.
+compute Weyl invariants of transitive cyclic permutation groups using all automorphisms.
+For such a group of order `n`, `Subgroup.normalizerQuotientUnitsEquiv` identifies the
+quotient with the units modulo `n`. For finite groups, conjugation by a representative
+determines its unit coordinate via `Subgroup.normalizerQuotientUnitsEquiv_mk_eq_iff`.
 -/
 
 public section
@@ -35,20 +37,20 @@ section Regular
 variable [IsCancelSMul H Ω]
 
 private theorem regular_conj (a : Ω) (φ : MulAut H) (h : H) :
-    MulAut.conj ((regularEquiv H a).permCongr (toPerm φ)) h = (φ h : Perm Ω) := by
+    MulAut.conj ((regularEquiv H a).permutationRepresentation φ) h = (φ h : Perm Ω) := by
   rw [MulAut.conj_apply, mul_inv_eq_iff_eq_mul]
   apply Perm.ext
   intro b
-  rw [Perm.mul_apply, Perm.mul_apply, permCongr_apply, permCongr_apply]
+  simp only [Perm.mul_apply, permutationRepresentation_apply]
   simp only [← Perm.smul_def (h : Perm Ω), ← Perm.smul_def (φ h : Perm Ω),
     ← Subgroup.smul_def, regularEquiv_symm_apply_smul_eq_mul,
-    toPerm_apply, MulAut.smul_def, map_mul, regularEquiv_apply, mul_smul]
+    MulAut.smul_def, map_mul, regularEquiv_apply, mul_smul]
 
 /-- Lift an automorphism of a regular permutation group to its normalizer by fixing `a`
 and acting on orbit coordinates based at `a`. -/
 noncomputable def regularNormalizerSection (a : Ω) :
     MulAut H →* normalizer (H : Set (Perm Ω)) :=
-  ((regularEquiv H a).permCongrHom.toMonoidHom.comp (toPermHom (MulAut H) H)).codRestrict
+  ((regularEquiv H a).permutationRepresentation (G := MulAut H)).codRestrict
     _ fun φ => by
       rw [mem_normalizer_iff_conj_image_eq]
       ext g
@@ -63,7 +65,7 @@ noncomputable def regularNormalizerSection (a : Ω) :
 @[simp]
 theorem regularNormalizerSection_apply_smul (a : Ω) (φ : MulAut H) (h : H) :
     (H.regularNormalizerSection a φ : Perm Ω) (h • a) = φ h • a := by
-  simp [regularNormalizerSection, permCongrHom_coe, permCongr_apply, MulAut.smul_def]
+  simp [regularNormalizerSection, MulAut.smul_def]
 
 /-- The chosen origin is fixed by the lift. -/
 @[simp]
@@ -121,7 +123,8 @@ theorem normalizerQuotientMulAutEquivOfIsPretransitive_apply (w : H.normalizerQu
 
 /-- The inverse equivalence gives the unique class inducing the given automorphism. -/
 @[simp]
-theorem normalizerQuotientMulAut_equivOfIsPretransitive_symm (φ : MulAut H) :
+theorem normalizerQuotientMulAut_normalizerQuotientMulAutEquivOfIsPretransitive_symm_apply
+    (φ : MulAut H) :
     H.normalizerQuotientMulAut (H.normalizerQuotientMulAutEquivOfIsPretransitive.symm φ) = φ := by
   rw [← normalizerQuotientMulAutEquivOfIsPretransitive_apply, MulEquiv.apply_symm_apply]
 
@@ -144,6 +147,14 @@ noncomputable def normalizerQuotientUnitsEquiv (hn : Nat.card H = n) :
   subst n
   exact H.normalizerQuotientMulAutEquivOfIsPretransitive.trans (IsCyclic.mulAutMulEquiv H)
 
+/-- At the natural cardinality, the coordinate is the unit of the conjugation automorphism,
+including for infinite cyclic groups where the modulus is zero. -/
+theorem normalizerQuotientUnitsEquiv_rfl_apply (w : H.normalizerQuotient) :
+    H.normalizerQuotientUnitsEquiv rfl w =
+      IsCyclic.mulAutMulEquiv H (H.normalizerQuotientMulAut w) := by
+  rw [normalizerQuotientUnitsEquiv, MulEquiv.trans_apply,
+    normalizerQuotientMulAutEquivOfIsPretransitive_apply]
+
 /-- A unit acts by its own power under conjugation by the corresponding Weyl element. -/
 @[simp]
 theorem normalizerQuotientMulAut_normalizerQuotientUnitsEquiv_symm_apply [Finite H]
@@ -156,7 +167,7 @@ theorem normalizerQuotientMulAut_normalizerQuotientUnitsEquiv_symm_apply [Finite
     MulEquiv.apply_symm_apply, IsCyclic.mulAutMulEquiv_symm_apply]
 
 /-- The coordinate of a normalizing permutation records its conjugation exponent. -/
-theorem normalizerQuotientUnitsEquiv_mk_pow [Finite H] (hn : Nat.card H = n)
+theorem pow_val_normalizerQuotientUnitsEquiv_mk [Finite H] (hn : Nat.card H = n)
     (g : normalizer (H : Set (Perm Ω))) (h : H) :
     (h : Perm Ω) ^ (H.normalizerQuotientUnitsEquiv hn g : ZMod n).val =
       g * h * (g : Perm Ω)⁻¹ := by
@@ -164,6 +175,24 @@ theorem normalizerQuotientUnitsEquiv_mk_pow [Finite H] (hn : Nat.card H = n)
     (H.normalizerQuotientUnitsEquiv hn g) h
   rw [MulEquiv.symm_apply_apply] at he
   rw [← Subgroup.coe_pow, ← he, coe_normalizerQuotientMulAut_mk_apply]
+
+/-- A normalizing permutation has coordinate `c` exactly when it conjugates by the power `c`. -/
+theorem normalizerQuotientUnitsEquiv_mk_eq_iff [Finite H] (hn : Nat.card H = n)
+    (g : normalizer (H : Set (Perm Ω))) (c : (ZMod n)ˣ) :
+    H.normalizerQuotientUnitsEquiv hn g = c ↔
+      ∀ h : H, (g : Perm Ω) * h * (g : Perm Ω)⁻¹ = (h : Perm Ω) ^ (c : ZMod n).val := by
+  constructor
+  · rintro rfl h
+    exact (H.pow_val_normalizerQuotientUnitsEquiv_mk hn g h).symm
+  · intro hc
+    apply (H.normalizerQuotientUnitsEquiv hn).symm.injective
+    rw [MulEquiv.symm_apply_apply]
+    apply H.normalizerQuotientMulAutEquivOfIsPretransitive.injective
+    ext h : 1
+    apply Subtype.ext
+    simpa only [normalizerQuotientMulAutEquivOfIsPretransitive_apply,
+      coe_normalizerQuotientMulAut_mk_apply,
+      normalizerQuotientMulAut_normalizerQuotientUnitsEquiv_symm_apply, Subgroup.coe_pow] using hc h
 
 end Cyclic
 

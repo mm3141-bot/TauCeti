@@ -58,8 +58,9 @@ invariants of the Weyl group of `G` in `Σ_p`.
 * `TauCeti.TateCohomology.mem_fixedPoints_tateRing_iff_of_nsmul_eq_zero`,
   `TauCeti.TateCohomology.mem_fixedPoints_tateRing_iff_of_card_eq`: the invariants killed by `p`,
   and all invariants if `G` has order `p`, for an arbitrary coefficient ring, degree by degree.
-* `TauCeti.TateCohomology.mem_fixedPoints_tateRing_iff_of_isSMulRegular`: for coefficients
-  without `p`-torsion, including the integers, the invariant degrees are multiples of `2(p - 1)`.
+* `TauCeti.TateCohomology.mem_fixedPoints_tateRing_iff_of_isSMulRegular`: if `G` has order `p` and
+  the coefficients have no `p`-torsion (as for the integers), the invariants are the classes
+  supported in degrees divisible by `2(p - 1)`.
 * `TauCeti.TateCohomology.mem_fixedPoints_tateRing_iff_mem_range`: the invariants with
   coefficients in `𝔽_p`, as the image of the substitution `t ↦ t ^ (p - 1)`.
 * `TauCeti.TateCohomology.TateRing.of_zmodPeriodicityClassInv_pow_eq_of_generators`,
