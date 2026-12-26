@@ -30,10 +30,12 @@ variable {R A : Type*} [CommRing R] [Ring A] [Algebra R A] (S : Type*) [CommRing
 theorem IsFreeGradedCommutative.baseChange (hx : IsFreeGradedCommutative 𝒜 x deg) :
     IsFreeGradedCommutative (fun p => (𝒜 p).baseChange S) (fun i => 1 ⊗ₜ[R] x i) deg := by
   let φ : A →ₐ[R] S ⊗[R] A := Algebra.TensorProduct.includeRight
+  have hφ : φ ∘ x = fun i => (1 : S) ⊗ₜ[R] x i :=
+    funext fun i => Algebra.TensorProduct.includeRight_apply (x i)
   have hb : ⇑(hx.basis.baseChange S) =
-      fun f : ExponentVector deg => standardMonomial (φ ∘ x) f.val := by
+      fun f : ExponentVector deg => standardMonomial (fun i => (1 : S) ⊗ₜ[R] x i) f.val := by
     funext f
-    rw [Module.Basis.baseChange_apply, hx.basis_apply, ← map_standardMonomial]
+    rw [Module.Basis.baseChange_apply, hx.basis_apply, ← hφ, ← map_standardMonomial]
     exact (Algebra.TensorProduct.includeRight_apply _).symm
   refine ⟨fun i => Submodule.tmul_mem_baseChange_of_mem 1 (hx.mem i), ?_, ?_, ?_⟩
   · intro i j

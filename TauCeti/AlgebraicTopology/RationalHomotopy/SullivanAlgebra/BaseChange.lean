@@ -6,7 +6,6 @@ Authors: The Tau Ceti contributors
 module
 
 public import TauCeti.AlgebraicTopology.RationalHomotopy.SullivanAlgebra
-public import TauCeti.Algebra.Homology.DG.Algebra.BaseChange
 public import TauCeti.RingTheory.GradedAlgebra.FreeGradedCommutative.BaseChange
 import TauCeti.RingTheory.GradedAlgebra.PositivePart.BaseChange
 
@@ -37,17 +36,14 @@ theorem IsSullivanAlgebra.baseChange (hx : IsSullivanAlgebra 𝒜 d x deg) :
   toIsFreeGradedCommutative := hx.toIsFreeGradedCommutative.baseChange S
   deg_pos := hx.deg_pos
   d_mem_adjoin i := by
-    rw [LinearMap.baseChange_tmul]
-    let B := Algebra.adjoin S ((fun j => (1 : S) ⊗ₜ[R] x j) '' Set.Iio i)
     let φ : A →ₐ[R] S ⊗[R] A := Algebra.TensorProduct.includeRight
-    have h : Algebra.adjoin R (x '' Set.Iio i) ≤ (B.restrictScalars R).comap φ := by
-      apply Algebra.adjoin_le
-      rintro _ ⟨j, hj, rfl⟩
-      rw [SetLike.mem_coe, Subalgebra.mem_comap, Subalgebra.mem_restrictScalars]
-      exact Algebra.subset_adjoin ⟨j, hj, (Algebra.TensorProduct.includeRight_apply _).symm⟩
-    have hi := h (hx.d_mem_adjoin i)
-    rw [Subalgebra.mem_comap, Subalgebra.mem_restrictScalars] at hi
-    simpa only [φ, Algebra.TensorProduct.includeRight_apply] using hi
+    have h : φ (d (x i)) ∈ Algebra.adjoin R (φ '' (x '' Set.Iio i)) := by
+      rw [Algebra.adjoin_image]
+      exact ⟨_, hx.d_mem_adjoin i, rfl⟩
+    rw [LinearMap.baseChange_tmul, ← Algebra.adjoin_adjoin_of_tower (R := R)]
+    apply Algebra.subset_adjoin
+    simpa only [SetLike.mem_coe, Set.image_image, φ, Algebra.TensorProduct.includeRight_apply]
+      using h
 
 /-- A minimal Sullivan algebra stays minimal over every commutative scalar algebra. -/
 theorem IsMinimalSullivanAlgebra.baseChange (hx : IsMinimalSullivanAlgebra 𝒜 d x deg) :
