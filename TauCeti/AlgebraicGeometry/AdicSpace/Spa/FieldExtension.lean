@@ -15,8 +15,8 @@ import TauCeti.Algebra.Algebra.Hom
 # Pointed morphisms between adic spectra of field extensions
 
 A point of `Spa(L, L°)` valued in an extension `Ω` over `Spa(K, K°)` amounts to a
-`K`-embedding of `L` into `Ω` when `L/K` is algebraic. The correspondence uses
-`ofPairHomEquiv` and automatic continuity from `AlgHom.isometry`.
+continuous `K`-algebra map from `L` into `Ω` via `ofPairHomEquiv`. For algebraic `L/K`,
+`AlgHom.isometry` gives automatic continuity, so every embedding defines a point.
 
 In particular, pointed morphisms between connected finite étale field neighbourhoods
 are unique when they exist. Their direction is opposite to inclusion of the images
@@ -46,19 +46,34 @@ theorem ofPairHomEquiv_normedFieldMap :
   simp [normedFieldMap]
 
 variable (Ω : Type u) [NontriviallyNormedField Ω] [IsUltrametricDist Ω] [CompleteSpace Ω]
-  [NormedAlgebra K Ω] [Algebra.IsAlgebraic K L]
+  [NormedAlgebra K Ω]
 
-/-- Points over the base field correspond to embeddings into the point's field. -/
-def normedFieldHomEquiv :
-    (Over.mk (normedFieldMap K Ω) ⟶ Over.mk (normedFieldMap K L)) ≃ (L →ₐ[K] Ω) where
+@[simp]
+theorem normedFieldMap_self : normedFieldMap K K = 𝟙 _ := by
+  apply (ofPairHomEquiv _ _).injective
+  apply Pair.Hom.ext
+  simp
+
+/-- Structure maps compose contravariantly in a tower of normed fields. -/
+@[reassoc (attr := simp)]
+theorem normedFieldMap_comp [NormedAlgebra L Ω] [IsScalarTower K L Ω] :
+    normedFieldMap L Ω ≫ normedFieldMap K L = normedFieldMap K Ω := by
+  apply (ofPairHomEquiv _ _).injective
+  apply Pair.Hom.ext
+  simp [IsScalarTower.algebraMap_eq K L Ω]
+
+/-- Points over the base field correspond to continuous algebra maps into the point's field. -/
+def normedFieldContinuousHomEquiv :
+    (Over.mk (normedFieldMap K Ω) ⟶ Over.mk (normedFieldMap K L)) ≃ (L →A[K] Ω) where
   toFun f :=
-    { (ofPairHomEquiv _ _ f.left).toRingHom with
-      commutes' := fun x ↦ by
-        have h : f.left ≫ normedFieldMap K L = normedFieldMap K Ω := Over.w f
-        have he := congrArg (fun g ↦ (ofPairHomEquiv _ _ g).toRingHom) h
-        simpa using RingHom.congr_fun he x }
+    { toAlgHom := { (ofPairHomEquiv _ _ f.left).toRingHom with
+        commutes' := fun x ↦ by
+          have h : f.left ≫ normedFieldMap K L = normedFieldMap K Ω := Over.w f
+          have he := congrArg (fun g ↦ (ofPairHomEquiv _ _ g).toRingHom) h
+          simpa using RingHom.congr_fun he x }
+      cont := (ofPairHomEquiv _ _ f.left).continuous_toRingHom }
   invFun i := Over.homMk
-    (comapOfPair _ _ (Pair.powerBoundedHom i.toRingHom (AlgHom.isometry i).continuous)) (by
+    (comapOfPair _ _ (Pair.powerBoundedHom i.toRingHom i.continuous)) (by
       apply (ofPairHomEquiv _ _).injective
       apply Pair.Hom.ext
       exact RingHom.ext fun x ↦ by simp)
@@ -68,8 +83,71 @@ def normedFieldHomEquiv :
     apply Pair.Hom.ext
     simp
   right_inv i := by
-    apply AlgHom.toRingHom_injective
+    ext x
     simp
+
+variable {K L Ω}
+
+@[simp]
+theorem normedFieldContinuousHomEquiv_apply (f : Over.mk (normedFieldMap K Ω) ⟶
+    Over.mk (normedFieldMap K L)) (x : L) :
+    normedFieldContinuousHomEquiv K L Ω f x = (ofPairHomEquiv _ _ f.left).toRingHom x :=
+  (rfl)
+
+@[simp]
+theorem normedFieldContinuousHomEquiv_symm_apply_left (i : L →A[K] Ω) :
+    ((normedFieldContinuousHomEquiv K L Ω).symm i).left =
+      comapOfPair _ _ (Pair.powerBoundedHom i.toRingHom i.continuous) :=
+  (rfl)
+
+@[simp]
+theorem normedFieldContinuousHomEquiv_id :
+    normedFieldContinuousHomEquiv K L L (𝟙 _) = ContinuousAlgHom.id K L := by
+  ext x
+  simp
+
+variable {E : Type u} [NontriviallyNormedField E] [IsUltrametricDist E] [CompleteSpace E]
+  [NormedAlgebra K E]
+
+/-- Composition over the base reverses the order of the field embeddings. -/
+@[simp]
+theorem normedFieldContinuousHomEquiv_comp
+    (v : Over.mk (normedFieldMap K Ω) ⟶ Over.mk (normedFieldMap K E))
+    (f : Over.mk (normedFieldMap K E) ⟶ Over.mk (normedFieldMap K L)) :
+    normedFieldContinuousHomEquiv K L Ω (v ≫ f) =
+      (normedFieldContinuousHomEquiv K E Ω v).comp (normedFieldContinuousHomEquiv K L E f) := by
+  ext x
+  simp
+
+/-- A map between adic spectra of fields detects equality of maps to a field spectrum. -/
+theorem ofNormedField_comp_right_inj (v : ofNormedField Ω ⟶ ofNormedField E)
+    {f g : ofNormedField E ⟶ ofNormedField L} : v ≫ f = v ≫ g ↔ f = g := by
+  refine ⟨fun h ↦ ?_, congrArg (v ≫ ·)⟩
+  apply (ofPairHomEquiv _ _).injective
+  apply Pair.Hom.ext
+  apply RingHom.ext
+  intro x
+  apply (ofPairHomEquiv _ _ v).toRingHom.injective
+  simpa using RingHom.congr_fun (congrArg (fun m ↦ (ofPairHomEquiv _ _ m).toRingHom) h) x
+
+/-- A pointing detects equality of morphisms over the base field. -/
+theorem normedFieldMap_comp_right_inj
+    (v : Over.mk (normedFieldMap K Ω) ⟶ Over.mk (normedFieldMap K E))
+    {f g : Over.mk (normedFieldMap K E) ⟶ Over.mk (normedFieldMap K L)} :
+    v ≫ f = v ≫ g ↔ f = g := by
+  refine ⟨fun h ↦ Over.OverMorphism.ext ?_, congrArg (v ≫ ·)⟩
+  exact (ofNormedField_comp_right_inj v.left).mp (congrArg (fun m ↦ m.left) h)
+
+variable (K L Ω) [Algebra.IsAlgebraic K L]
+
+/-- For algebraic extensions every embedding into the point's field defines a point. -/
+def normedFieldHomEquiv :
+    (Over.mk (normedFieldMap K Ω) ⟶ Over.mk (normedFieldMap K L)) ≃ (L →ₐ[K] Ω) :=
+  (normedFieldContinuousHomEquiv K L Ω).trans
+    { toFun := fun i ↦ i.toAlgHom
+      invFun := fun i ↦ ⟨i, (AlgHom.isometry i).continuous⟩
+      left_inv := fun _ ↦ rfl
+      right_inv := fun _ ↦ rfl }
 
 variable {K L Ω}
 
@@ -91,8 +169,7 @@ theorem normedFieldHomEquiv_id :
   ext x
   simp
 
-variable {E : Type u} [NontriviallyNormedField E] [IsUltrametricDist E] [CompleteSpace E]
-  [NormedAlgebra K E] [Algebra.IsAlgebraic K E]
+variable [Algebra.IsAlgebraic K E]
 
 /-- Composition over the base reverses the order of the field embeddings. -/
 @[simp]
@@ -127,10 +204,9 @@ theorem existsUnique_comp_eq_iff_fieldRange_le
       rw [AlgHom.range_comp_left_of_injective i i.injective]
       exact fun x ↦ h ⟨x, rfl⟩
     obtain ⟨g, hg⟩ := hj
-    refine ⟨(normedFieldHomEquiv K L E).symm g, (point _).2 ?_, fun f hf ↦ ?_⟩
-    · rw [Equiv.apply_symm_apply]
+    have hw : v ≫ (normedFieldHomEquiv K L E).symm g = w := by
+      rw [point, Equiv.apply_symm_apply]
       exact hg
-    · exact (normedFieldHomEquiv K L E).eq_symm_apply.mpr
-        ((AlgHom.cancel_left i.injective).mp (((point f).mp hf).trans hg.symm))
+    exact ⟨_, hw, fun _ hf ↦ (normedFieldMap_comp_right_inj v).mp (hf.trans hw.symm)⟩
 
 end TauCeti.AdicSpace
